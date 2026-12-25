@@ -60,7 +60,7 @@ namespace RdpSel
             try { foreach (var n in NetworkInterface.GetAllNetworkInterfaces()) if (n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback && n.GetIPProperties().GatewayAddresses.Count > 0) foreach (var a in n.GetIPProperties().UnicastAddresses) if (a.Address.AddressFamily == AddressFamily.InterNetwork) { var b = a.Address.GetAddressBytes(); return b[0] + "." + b[1] + "." + b[2] + ".0/24"; } } catch (Exception) { } return "";
         }
         public static List<IPAddress> Coz(string s)
-        {   // 10.20.24.0/24, 10.20.24.0 veya 10.20.24 ; en çok 1024 adres
+        {   // 192.168.1.0/24, 192.168.1.0 veya 192.168.1 ; en çok 1024 adres
             int on = 24; var p = s.Trim().Split('/'); if (p.Length > 2 || (p.Length == 2 && (!int.TryParse(p[1], out on) || on < 22 || on > 32))) return null; var a = p[0].TrimEnd('.', '*', 'x'); if (a.Split('.').Length < 3) return null; while (a.Split('.').Length < 4) a += ".0"; IPAddress ip; if (!IPAddress.TryParse(a, out ip) || ip.AddressFamily != AddressFamily.InterNetwork) return null;
             uint m = 0xFFFFFFFFu << (32 - on), ag = S(ip) & m, son = ag | ~m; var l = new List<IPAddress>(); for (uint i = ag; ; i++) { if (on >= 31 || (i != ag && i != son)) l.Add(new IPAddress(new[] { (byte)(i >> 24), (byte)(i >> 16), (byte)(i >> 8), (byte)i })); if (i == son) break; } return l;
         }
@@ -127,13 +127,13 @@ namespace RdpSel
         volatile bool bitti; int tur; readonly Kutu ag; readonly CheckedListBox l; readonly Label dur; readonly YuvarlakButon ara; public readonly List<Bilgisayar> Secilen = new List<Bilgisayar>(); readonly List<Bilgisayar> bulunan = new List<Bilgisayar>();
         public AramaForm() : base("Ağda ara", 420, 420, true)
         {
-            var t = Tema.Simdi; StartPosition = FormStartPosition.CenterParent; ShowInTaskbar = false; ag = new Kutu(20, 16, 270, 38, false, "Örnek: 10.20.24.0/24"); ag.Text = Ayar.Oku("Ag", Yokla.Buag()); Controls.Add(ag); ara = Ui.Buton("Ara", 300, 16, 100, 38); ara.Click += (s, e) => Ara(); Controls.Add(ara); dur = Ui.Yazi("", 9.5f, false, t.Soluk, 20, 58, 380, 24); Controls.Add(dur);
+            var t = Tema.Simdi; StartPosition = FormStartPosition.CenterParent; ShowInTaskbar = false; ag = new Kutu(20, 16, 270, 38, false, "Örnek: 192.168.1.0/24"); ag.Text = Ayar.Oku("Ag", Yokla.Buag()); Controls.Add(ag); ara = Ui.Buton("Ara", 300, 16, 100, 38); ara.Click += (s, e) => Ara(); Controls.Add(ara); dur = Ui.Yazi("", 9.5f, false, t.Soluk, 20, 58, 380, 24); Controls.Add(dur);
             var kart = new KartPanel(20, 86, 380, 270); l = new CheckedListBox { BorderStyle = BorderStyle.None, CheckOnClick = true, IntegralHeight = false, BackColor = t.Kart, ForeColor = t.Yazi, Font = new Font("Segoe UI", 10f), Bounds = new Rectangle(Ui.O(12), Ui.O(10), Ui.O(356), Ui.O(250)) }; kart.Controls.Add(l); Controls.Add(kart);
             var a = Ui.Buton("Seçilenleri ekle", 260, 370, 140, 36); a.Click += (s, e) => { foreach (int i in l.CheckedIndices) Secilen.Add(bulunan[i]); DialogResult = DialogResult.OK; }; var b = Ui.Buton("İptal", 150, 370, 100, 36, false); b.DialogResult = DialogResult.Cancel; Controls.Add(a); Controls.Add(b); CancelButton = b; AcceptButton = ara; FormClosed += (s, e) => bitti = true; Shown += (s, e) => { if (ag.Text != "") Ara(); };
         }
         void Ara()
         {
-            var ip = Yokla.Coz(ag.Text); if (ip == null) { Mesaj.Hata("Ağ anlaşılamadı. Örnek: 10.20.24.0/24"); return; } Ayar.Yaz("Ag", ag.Text.Trim()); int no = ++tur, sira = -1, kalan = ip.Count; l.Items.Clear(); bulunan.Clear(); dur.Text = "Aranıyor..."; var var_ = new HashSet<string>(); foreach (var k in Liste.L) var_.Add(k.Sunucu);
+            var ip = Yokla.Coz(ag.Text); if (ip == null) { Mesaj.Hata("Ağ anlaşılamadı. Örnek: 192.168.1.0/24"); return; } Ayar.Yaz("Ag", ag.Text.Trim()); int no = ++tur, sira = -1, kalan = ip.Count; l.Items.Clear(); bulunan.Clear(); dur.Text = "Aranıyor..."; var var_ = new HashSet<string>(); foreach (var k in Liste.L) var_.Add(k.Sunucu);
             Action<Action> U = a => { try { BeginInvoke((Action)(() => { if (!bitti && no == tur) a(); })); } catch (InvalidOperationException) { } };
             for (int i = 0; i < 48; i++) new Thread(() =>
             {
