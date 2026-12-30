@@ -10,7 +10,7 @@ namespace RdpSel
 {
     class Oturum : Form
     {
-        public readonly Bilgisayar Pc; readonly IRdp rdp; readonly RdpOlay olay = new RdpOlay(); readonly Panel alan = new Panel(), ortu = new Panel(); readonly Label bilgi; readonly YuvarlakButon yeniden, vazgec;
+        readonly Kanca kanca; int kancaSay; public readonly Bilgisayar Pc; readonly IRdp rdp; readonly RdpOlay olay = new RdpOlay(); readonly Panel alan = new Panel(), ortu = new Panel(); readonly Label bilgi; readonly YuvarlakButon yeniden, vazgec;
         readonly Kutular kutu = new Kutular(); readonly Acilir liste = new Acilir(); readonly AktarimForm gost = new AktarimForm(); readonly TutmaSerit serit = new TutmaSerit(); readonly System.Windows.Forms.Timer saat = new System.Windows.Forms.Timer { Interval = 100 };
         int kalite, W, H, sonAcik = -1, eskiBag, bekle; double oran, olcek; bool tam, kapali, kapaniyor, girildi, yenidenBaglan, ustunde; Rectangle eskiYer, cekIlk; Size ilkBoy, normalEkran; string kul, parola; bool sakla;
         static int Cizgi { get { return Ui.O(3); } } static readonly int[] Oranlar = { 0, 100, 75, 50 }; static int DpiOlcek { get { return Math.Max(100, Math.Min(500, (int)Math.Round(Ui.S * 100))); } }
@@ -30,7 +30,7 @@ namespace RdpSel
             liste.Kapandi = () => { kutu.Acik = -1; if (sonAcik == Kutular.BAG && Pc.Baglar != eskiBag) { eskiBag = Pc.Baglar; Liste.Kaydet(Pc); if (rdp.Durum != 0) YenidenBaglan("Bağlantılar değişti, yeniden bağlanılıyor..."); } };
             Deactivate += (s, e) => { if (!liste.Bounds.Contains(Cursor.Position)) ListeKapa(); }; kutu.Basildi = Basildi; kutu.Tasindi = (x, y) => { if (!tam) Location = new Point(Left + x, Top + y); }; gost.Yerlestir = GostYer;
             serit.Basla = () => { Activate(); cekIlk = Bounds; ilkBoy = Size; }; serit.Cek = Cek; serit.Bitti = BoyutBitti;
-            LocationChanged += (s, e) => { KutuYer(); SeritYer(); }; SizeChanged += (s, e) => { KutuYer(); Yerlestir(); SeritYer(); }; Activated += (s, e) => Odak();
+            LocationChanged += (s, e) => { KutuYer(); SeritYer(); }; SizeChanged += (s, e) => { KutuYer(); Yerlestir(); SeritYer(); }; Activated += (s, e) => { Odak(); Ui_(kanca.Tak); }; Deactivate += (s, e) => kanca.Cikar(); kanca = new Kanca(() => !kapali && !kapaniyor && ActiveForm == this && !ortu.Visible && rdp.Durum == 1, Ui_);
             Shown += (s, e) => { KutuYer(); serit.Sar(Bounds); serit.Show(this); kutu.Show(this); BeginInvoke((Action)Baslat); saat.Start(); }; saat.Tick += (s, e) => Tik();
         }
 
@@ -69,13 +69,14 @@ namespace RdpSel
         protected override void OnFormClosing(FormClosingEventArgs e)
         {   // RDP bileşeni önce düzgün kopmalı, sonra pencere kapanır
             if (!kapali && rdp.Durum != 0) { e.Cancel = true; if (kapaniyor) return; kapaniyor = true; bekle = 0; ListeKapa(); gost.Kapa(); kutu.Hide(); serit.Hide(); Hide(); rdp.Kes(); return; }
-            kapali = true; saat.Stop(); base.OnFormClosing(e);
+            kapali = true; saat.Stop(); kanca.Cikar(); base.OnFormClosing(e);
         }
         void Bitir() { if (kapali) return; kapali = true; Close(); }
         void Tik()
         {
             if (kapaniyor) { if (rdp.Durum == 0 || ++bekle > 30) Bitir(); return; }
             if (yenidenBaglan) { if (rdp.Durum == 0 && ++bekle > 10) { yenidenBaglan = false; Dene(); } return; }
+            if (++kancaSay >= 10) { kancaSay = 0; if (ActiveForm == this) kanca.Tak(); } // bileşen kendi kancasını yenilemiş olabilir
             bool u = rdp.Kutu.ClientRectangle.Contains(rdp.Kutu.PointToClient(Cursor.Position)); if (u && MouseButtons != MouseButtons.None && !ustunde) ListeKapa(); ustunde = u && MouseButtons != MouseButtons.None;
             if (tam && ActiveForm == this) KutuGoster(Cursor.Position);
         }

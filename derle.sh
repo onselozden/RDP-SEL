@@ -4,8 +4,8 @@ cat > /tmp/rdpsel.rc <<X
 1 ICON "assets/logo.ico"
 1 24 "assets/app.manifest"
 1 VERSIONINFO
-FILEVERSION 1,3,0,0
-PRODUCTVERSION 1,3,0,0
+FILEVERSION 1,4,0,0
+PRODUCTVERSION 1,4,0,0
 BEGIN
 BLOCK "StringFileInfo"
 BEGIN
@@ -13,7 +13,7 @@ BLOCK "041F04E6"
 BEGIN
 VALUE "CompanyName", "Onsel Ozden"
 VALUE "FileDescription", "RDP-SEL"
-VALUE "FileVersion", "1.3"
+VALUE "FileVersion", "1.4"
 VALUE "ProductName", "RDP-SEL"
 VALUE "OriginalFilename", "RDP-SEL.exe"
 END

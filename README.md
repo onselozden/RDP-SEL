@@ -21,6 +21,7 @@ Windows için listeli Uzak Masaüstü (RDP) programı. Bilgisayarları bir kere 
 - Bağlanılacak bilgisayarda Uzak Masaüstü açık olmalı (Windows Home'a bağlanılamaz)
 
 ## Sürümler
+- **1.4** Sesle yazma programı (F8 gibi kısayolu olan) bağlantı penceresi açıkken de çalışır: tuş karşıya gitmez, yazı karşıda imlecin olduğu yere yapışır
 - **1.3** Güncelleme bağlantısı yeniden dener, sorun olursa nedenini yazar
 - **1.2** Kur / Güncelle / Kaldır penceresi, yeni sürümü kendisi bulur ve tek düğmeyle günceller; bağlantılar görev çubuğunda tek simge altında toplanır, logodaki oklar turuncu
 - **1.0** İlk sürüm
