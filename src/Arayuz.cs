@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 namespace RdpSel
 {
-    static class Surum { public const string No = "1.2"; }
+    static class Surum { public const string No = "1.3"; }
 
     class Tema
     {
