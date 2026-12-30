@@ -4,8 +4,8 @@ cat > /tmp/rdpsel.rc <<X
 1 ICON "assets/logo.ico"
 1 24 "assets/app.manifest"
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,2,0,0
+PRODUCTVERSION 1,2,0,0
 BEGIN
 BLOCK "StringFileInfo"
 BEGIN
@@ -13,7 +13,7 @@ BLOCK "041F04E6"
 BEGIN
 VALUE "CompanyName", "Onsel Ozden"
 VALUE "FileDescription", "RDP-SEL"
-VALUE "FileVersion", "1.0"
+VALUE "FileVersion", "1.2"
 VALUE "ProductName", "RDP-SEL"
 VALUE "OriginalFilename", "RDP-SEL.exe"
 END
@@ -25,5 +25,5 @@ END
 END
 X
 x86_64-w64-mingw32-windres --preprocessor=cat -c 1254 -O res -i /tmp/rdpsel.rc -o /tmp/rdpsel.res
-mcs -optimize -nostdlib -noconfig -lib:$REF -r:$REF/mscorlib.dll,$REF/System.dll,$REF/System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Security.dll,Microsoft.CSharp.dll -target:winexe -win32res:/tmp/rdpsel.res -resource:assets/logo96.png,logo96.png -resource:assets/logo.ico,logo.ico -out:bin/RDP-SEL.exe src/*.cs
+mcs -optimize -nostdlib -noconfig -lib:$REF -r:$REF/mscorlib.dll,$REF/System.dll,$REF/System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Security.dll,Microsoft.CSharp.dll,System.IO.Compression.dll -target:winexe -win32res:/tmp/rdpsel.res -resource:assets/logo96.png,logo96.png -resource:assets/logo.ico,logo.ico -out:bin/RDP-SEL.exe src/*.cs
 ls -l bin

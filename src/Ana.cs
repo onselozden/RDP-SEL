@@ -151,7 +151,7 @@ namespace RdpSel
         PcListe liste; Kutu ara; Label say; volatile bool bitti, gizli; readonly AutoResetEvent bak = new AutoResetEvent(false); public static Func<RdpOlay, IRdp> RdpYap = o => new RdpKutu(o);
         public AnaForm() : base("RDP-SEL", 600, 600, false)
         {
-            MinimumSize = new Size(Ui.O(520), Ui.O(400)); Liste.Yukle(); Kur(); Liste.Degisti = Doldur; Shown += (s, e) => new Thread(Bakici) { IsBackground = true }.Start();
+            MinimumSize = new Size(Ui.O(520), Ui.O(400)); Liste.Yukle(); Kur(); Liste.Degisti = Doldur; Shown += (s, e) => { new Thread(Bakici) { IsBackground = true }.Start(); if (Wv.Windows) Guncelleme.Baslat(this, () => Oturumlar().Count, () => { gizli = true; Close(); }); };
         }
         // Listedekilerin açık olup olmadığına bakar
         void Bakici()
@@ -175,7 +175,7 @@ namespace RdpSel
             liste.MouseDoubleClick += (s, e) => { int i = liste.IndexFromPoint(e.Location); if (e.Button == MouseButtons.Left && i >= 0 && i < liste.Items.Count) Baglan((Bilgisayar)liste.Items[i]); }; liste.KeyDown += (s, e) => { var k = liste.SelectedItem as Bilgisayar; if (k == null) return; if (e.KeyCode == Keys.Enter) Baglan(k); else if (e.KeyCode == Keys.Delete) Sil(k); };
             var m = new ContextMenuStrip(); Func<string, Action<Bilgisayar>, ToolStripItem> M = (ad, a) => m.Items.Add(ad, null, (s, e) => { var k = liste.SelectedItem as Bilgisayar; if (k != null) BeginInvoke((Action)(() => a(k))); }); M("Bağlan", Baglan); var mf = M("Favorilere ekle", k => { k.Favori = !k.Favori; Liste.Kaydet(k); }); M("Düzenle", k => Duzenle(k, "")); M("Listeden sil", Sil); m.Opening += (s, e) => { var k = liste.SelectedItem as Bilgisayar; mf.Text = k != null && k.Favori ? "Favorilerden çıkar" : "Favorilere ekle"; }; MenuRenk.Boya(m);
             liste.MouseDown += (s, e) => { if (e.Button != MouseButtons.Right) return; int i = liste.IndexFromPoint(e.Location); if (i < 0 || i >= liste.Items.Count) return; liste.SelectedIndex = i; m.Show(liste, e.Location); };
-            var u = UstMenu.Yap(this, "RDP-SEL", Kur); Controls.Add(u); MainMenuStrip = u; ResumeLayout(); Doldur();
+            var u = UstMenu.Yap(this, "RDP-SEL", Kur, new ToolStripMenuItem("Güncelleme ara", null, (s, e) => Guncelleme.ElleBak())); Controls.Add(u); MainMenuStrip = u; ResumeLayout(); Doldur(); Guncelleme.Cubuk(liste);
         }
         void Say() { int a = 0; foreach (var k in Liste.L) if (k.Acik == 1) a++; say.Text = Liste.L.Count + " bilgisayar, " + a + " açık"; }
         void Doldur()
@@ -208,7 +208,7 @@ namespace RdpSel
 
     static class Program
     {
-        const string Ad = "RDP-SEL", Exe = "RDP-SEL.exe", KaldirK = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\RDP-SEL"; static string Klasor { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Ad); } }
+        const string Ad = "RDP-SEL"; public static void KurmadanOnce(string klasor) { } public static void KurduktanSonra() { }
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
         [STAThread]
         static void Main(string[] a)
@@ -221,19 +221,7 @@ namespace RdpSel
         static void Calis(string[] a)
         {
             Ui.Baslat(); Application.ThreadException += (s, e) => HataYaz(e.Exception);
-            var ben = Process.GetCurrentProcess().MainModule.FileName; var hedef = Path.Combine(Klasor, Exe); var lnk = new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "RDP-SEL.lnk"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "RDP-SEL.lnk") };
-            if (a.Length > 0 && a[0] == "--kaldir") { if (!Mesaj.Sor("RDP-SEL kaldırılsın mı?")) return; foreach (var l in lnk) try { File.Delete(l); } catch { } try { Registry.CurrentUser.DeleteSubKeyTree(KaldirK, false); } catch { } try { File.Move(ben, Path.Combine(Path.GetTempPath(), "RDP-SEL-" + DateTime.Now.Ticks + ".tmp")); Directory.Delete(Klasor, true); } catch { } Mesaj.Bilgi("Kaldırıldı."); return; }
-            if (!string.Equals(ben, hedef, StringComparison.OrdinalIgnoreCase))
-            {   // sessiz kurulum: kopyala, kısayol koy, kurulu olanı aç
-                try
-                {
-                    Directory.CreateDirectory(Klasor); foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Exe))) try { if (string.Equals(p.MainModule.FileName, hedef, StringComparison.OrdinalIgnoreCase)) { p.CloseMainWindow(); if (!p.WaitForExit(3000)) p.Kill(); p.WaitForExit(2000); } } catch { }
-                    File.Copy(ben, hedef, true); foreach (var l in lnk) Kisayol.Yap(l, hedef);
-                    using (var k = Registry.CurrentUser.CreateSubKey(KaldirK)) { k.SetValue("DisplayName", Ad); k.SetValue("DisplayVersion", Surum.No); k.SetValue("Publisher", "Önsel Özden"); k.SetValue("DisplayIcon", hedef); k.SetValue("UninstallString", "\"" + hedef + "\" --kaldir"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); }
-                    Process.Start(new ProcessStartInfo(hedef) { UseShellExecute = false }); return;
-                }
-                catch (Exception e) { HataYaz(e); } // kurulamazsa olduğu yerden çalış
-            }
+            if (Kurulum.Basla(a)) return;
             bool ilk; using (new Mutex(true, @"Local\RDP-SEL", out ilk)) using (var ac = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\RDP-SEL_Ac"))
             {   // zaten çalışıyorsa (gizli olsa da) onun ana penceresini öne getir
                 if (!ilk) { AllowSetForegroundWindow(-1); ac.Set(); return; }

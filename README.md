@@ -13,7 +13,7 @@ Windows için listeli Uzak Masaüstü (RDP) programı. Bilgisayarları bir kere 
 - Çerçevesiz bağlantı penceresi, ince kenardan oran bozulmadan boyutlandırılır
 - Sağdaki kutular: Ctrl+Alt+Del, Oran (Sığdır, %100, %75, %50, tam ekran), Kalite, Bağlantılar, Taşı, Küçült, Kapat
 - Bağlantılar: pano ve dosya, diskler, yazıcılar, ses, mikrofon, USB / aygıtlar, akıllı kart, seri port; her bilgisayar için ayrı hatırlanır
-- Aynı anda birden çok bağlantı; her biri görev çubuğunda ayrı durur, ana pencere kapansa da sürer
+- Aynı anda birden çok bağlantı; hepsi görev çubuğunda tek simge altında toplanır, ana pencere kapansa da sürer
 - Tema: Windows ile aynı (varsayılan), Beyaz, Siyah
 
 ## Gerekenler
@@ -21,6 +21,7 @@ Windows için listeli Uzak Masaüstü (RDP) programı. Bilgisayarları bir kere 
 - Bağlanılacak bilgisayarda Uzak Masaüstü açık olmalı (Windows Home'a bağlanılamaz)
 
 ## Sürümler
+- **1.2** Kur / Güncelle / Kaldır penceresi, yeni sürümü kendisi bulur ve tek düğmeyle günceller; bağlantılar görev çubuğunda tek simge altında toplanır, logodaki oklar turuncu
 - **1.0** İlk sürüm
 
 ## Derleme

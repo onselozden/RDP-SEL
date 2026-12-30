@@ -171,25 +171,6 @@ namespace RdpSel
         }
     }
 
-    // Her bağlantı görev çubuğunda ana pencereden ayrı dursun
-    static class GorevCubugu
-    {
-        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct PK { public Guid f; public uint pid; }
-        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct PV { public ushort vt, r1, r2, r3; public IntPtr p, p2; }
-        [System.Runtime.InteropServices.ComImport, System.Runtime.InteropServices.Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
-        interface IDepo { void Sayi(out uint n); void Sirada(uint i, out PK k); void Al(ref PK k, out PV v); void Koy(ref PK k, ref PV v); void Yaz(); }
-        [System.Runtime.InteropServices.DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid g, out IDepo d);
-        public static void Ayir(IntPtr h, string kimlik)
-        {
-            if (!Wv.Windows) return; try
-            {
-                var g = typeof(IDepo).GUID; IDepo d; if (SHGetPropertyStoreForWindow(h, ref g, out d) != 0) return; var k = new PK { f = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), pid = 5 };
-                var v = new PV(); if (kimlik != null) { v.vt = 31; v.p = System.Runtime.InteropServices.Marshal.StringToCoTaskMemUni(kimlik); } d.Koy(ref k, ref v); d.Yaz(); if (v.p != IntPtr.Zero) System.Runtime.InteropServices.Marshal.FreeCoTaskMem(v.p); System.Runtime.InteropServices.Marshal.ReleaseComObject(d);
-            }
-            catch (Exception) { }
-        }
-    }
-
     // Pencerenin dışını saran görünmez şerit: ince çizgiyi tam tutturmak gerekmeden kenardan boyutlandırılır
     class TutmaSerit : Form
     {

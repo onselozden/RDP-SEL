@@ -1,6 +1,6 @@
 import glob,io,struct,os
 from PIL import Image,ImageDraw,ImageFont
-fp=glob.glob('/usr/share/fonts/**/DejaVuSans-Bold.ttf',recursive=True)[0];S=1024
+fp=glob.glob('/usr/share/fonts/**/DejaVuSans-Bold.ttf',recursive=True)[0];S=1024;TR=(255,138,0) # turuncu
 def yap(ad,rozet):
     im=Image.new('RGBA',(S,S),(0,0,0,0));m=Image.new('L',(S,S),0);ImageDraw.Draw(m).rounded_rectangle([0,0,S-1,S-1],220,fill=255)
     bg=Image.new('RGBA',(S,S),(20,24,31,255));ImageDraw.Draw(bg).polygon([(S,0),(S,S),(0,S)],fill=(10,92,255,255));im.paste(bg,(0,0),m);d=ImageDraw.Draw(im)
@@ -14,8 +14,8 @@ def yap(ad,rozet):
             d.rounded_rectangle([c-54*u,c-46*u,c+54*u,c+26*u],int(10*u),outline='white',width=int(15*u));d.rectangle([c-8*u,c+24*u,c+8*u,c+46*u],fill='white');d.rounded_rectangle([c-32*u,c+40*u,c+32*u,c+54*u],int(5*u),fill='white')
         else:
             for a in (1,-1):
-                oy=c-a*24*u; d.rounded_rectangle([c-52*u,oy-7*u,c+52*u,oy+7*u],int(6*u),fill='white')
-                d.polygon([(c+a*62*u,oy),(c+a*28*u,oy-27*u),(c+a*28*u,oy+27*u)],fill='white')
+                oy=c-a*24*u; d.rounded_rectangle([c-52*u,oy-7*u,c+52*u,oy+7*u],int(6*u),fill=TR)
+                d.polygon([(c+a*62*u,oy),(c+a*28*u,oy-27*u),(c+a*28*u,oy+27*u)],fill=TR)
     rz(d,775,205)
     dk=ImageDraw.Draw(kucuk);y(dk,'R',380,390,740);rz(dk,715,295)
     os.makedirs(ad,exist_ok=True);im.resize((96,96),Image.LANCZOS).save(ad+'/logo96.png');im.resize((512,512),Image.LANCZOS).save(ad+'/logo.png');g=[]

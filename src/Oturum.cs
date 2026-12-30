@@ -10,11 +10,10 @@ namespace RdpSel
 {
     class Oturum : Form
     {
-        static int gorevNo; public readonly Bilgisayar Pc; readonly IRdp rdp; readonly RdpOlay olay = new RdpOlay(); readonly Panel alan = new Panel(), ortu = new Panel(); readonly Label bilgi; readonly YuvarlakButon yeniden, vazgec;
+        public readonly Bilgisayar Pc; readonly IRdp rdp; readonly RdpOlay olay = new RdpOlay(); readonly Panel alan = new Panel(), ortu = new Panel(); readonly Label bilgi; readonly YuvarlakButon yeniden, vazgec;
         readonly Kutular kutu = new Kutular(); readonly Acilir liste = new Acilir(); readonly AktarimForm gost = new AktarimForm(); readonly TutmaSerit serit = new TutmaSerit(); readonly System.Windows.Forms.Timer saat = new System.Windows.Forms.Timer { Interval = 100 };
         int kalite, W, H, sonAcik = -1, eskiBag, bekle; double oran, olcek; bool tam, kapali, kapaniyor, girildi, yenidenBaglan, ustunde; Rectangle eskiYer, cekIlk; Size ilkBoy, normalEkran; string kul, parola; bool sakla;
         static int Cizgi { get { return Ui.O(3); } } static readonly int[] Oranlar = { 0, 100, 75, 50 }; static int DpiOlcek { get { return Math.Max(100, Math.Min(500, (int)Math.Round(Ui.S * 100))); } }
-        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); GorevCubugu.Ayir(Handle, "Onsel.RDP-SEL.Baglanti." + Interlocked.Increment(ref gorevNo)); }
         protected override CreateParams CreateParams { get { var p = base.CreateParams; p.Style |= 0x20000 | 0x80000; return p; } } // görev çubuğundan küçültülebilsin
 
         public Oturum(Bilgisayar b, Func<RdpOlay, IRdp> yap)
@@ -73,7 +72,6 @@ namespace RdpSel
             kapali = true; saat.Stop(); base.OnFormClosing(e);
         }
         void Bitir() { if (kapali) return; kapali = true; Close(); }
-        protected override void OnFormClosed(FormClosedEventArgs e) { if (IsHandleCreated) GorevCubugu.Ayir(Handle, null); base.OnFormClosed(e); }
         void Tik()
         {
             if (kapaniyor) { if (rdp.Durum == 0 || ++bekle > 30) Bitir(); return; }
